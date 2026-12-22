@@ -240,12 +240,33 @@
     <!-- Reader Modal -->
     <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true">
         <div class="bg-white border border-[#dfe3fb] rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-7 md:p-10 shadow-2xl relative">
-            <button onclick="closeArticle()" aria-label="Close article" class="sticky top-0 float-right ml-4 w-9 h-9 rounded-full bg-[#e6eaff] text-[#1a1590] font-bold flex items-center justify-center hover:bg-[#4a5cff] hover:text-white transition cursor-pointer">
+            <button onclick="closeArticle()" aria-label="Close article" class="sticky top-0 float-right ml-4 w-9 h-9 rounded-full bg-[#e6eaff] text-[#1a1590] font-bold flex items-center justify-center hover:bg-[#4a5cff] hover:text-white transition cursor-pointer z-10">
                 &times;
             </button>
             <div id="modal-meta" class="flex items-center gap-3 mb-3"></div>
             <h2 id="modal-title" class="text-2xl md:text-3xl font-extrabold text-[#1a1590] tracking-tight mb-5"></h2>
             <div id="modal-body" class="article-body"></div>
+
+            <!-- Galleria immagini in fondo all'articolo (visibile solo se presenti) -->
+            <div id="modal-gallery" class="hidden mt-8 pt-6 border-t border-[#dfe3fb]">
+                <div class="relative rounded-2xl overflow-hidden border border-[#dfe3fb] bg-[#f3f5ff]">
+                    <img id="modal-image" src="" alt="" class="w-full max-h-[450px] object-contain mx-auto block">
+
+                    <!-- Controlli di scorrimento (visibili solo se c'è più di 1 immagine) -->
+                    <button type="button" id="gallery-prev" onclick="changeSlide(-1)" aria-label="Previous image" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#1a1590]/80 text-white hover:bg-[#4a5cff] transition flex items-center justify-center shadow-lg cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button" id="gallery-next" onclick="changeSlide(1)" aria-label="Next image" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#1a1590]/80 text-white hover:bg-[#4a5cff] transition flex items-center justify-center shadow-lg cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+
+                    <!-- Contatore (es. 1 / 3) -->
+                    <span id="gallery-counter" class="hidden absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#120e6b]/75 text-white text-xs font-semibold"></span>
+                </div>
+
+                <!-- Pallini indicatori -->
+                <div id="gallery-dots" class="hidden flex items-center justify-center gap-2 mt-3"></div>
+            </div>
         </div>
     </div>
 
@@ -266,6 +287,10 @@
                date:     'Dec 02, 2026',
                readTime: 5,                        // minutes (optional)
                tag:      'Technology',             // small label on the card (optional, any text)
+               images:   [                         // photos shown AT THE BOTTOM when opened (optional)
+                   'images/photo-1.jpg',
+                   'images/photo-2.jpg'
+               ],
                summary:  'One or two lines shown on the card.',
                body: `
                    <p>First paragraph…</p>
@@ -278,12 +303,17 @@
         // true  = the first (newest) article is shown with a bigger title and a "Featured" label
         // false = every article uses the same card
         const FEATURE_FIRST = false;
-const articles = [
+        const articles = [
             {
                 title: 'Dumpster Diving & Xiaomi Bloatware',
                 date: 'August 01, 2026',
                 readTime: 4,
                 tag: 'Technology',
+                images: [
+                    'assets/xiaomi1.jpg',
+                    'assets/xiaomi2.jpg',
+                    'assets/xiaomi3.jpg'
+                ],
                 summary: 'Hi everyone! In this second episode of "Dumpster Diving," I fought against Xiaomi\'s bloatware...',
                 body: `
                     <p>Hi everyone! In this second episode of &apos;Dumpster Diving,&apos; I fought against Xiaomi&apos;s bloatware...</p>
@@ -299,6 +329,10 @@ const articles = [
                 date: 'Jul 29, 2026',
                 readTime: 4,
                 tag: 'Technology',
+                images: [
+                    'assets/dumpster1.jpg',
+                    'assets/dumpster2.jpg'
+                ],
                 summary: 'Today, I was digging through an old closet at home and stumbled upon three of my old smartphones. Honestly, they hit me right in the feelings those little bricks are where my entire tech journey began.',
                 body: `
                     <p>Today, I was digging through an old closet at home and stumbled upon three of my old smartphones. Honestly, they hit me right in the feelings those little bricks are where my entire tech journey began.</p>
@@ -314,6 +348,11 @@ const articles = [
                 date: 'Jul 13, 2026',
                 readTime: 5,
                 tag: 'Technology',
+                images: [
+                    'assets/tree1.jpg',
+                    'assets/tree2.jpg',
+                    'assets/tree3.jpg'
+                ],
                 summary: 'A really interesting project to do in your spare time is to build your own family tree, and today I would like to share with you the software and technologies that helped me to achieve it!',
                 body: `
                     <p>A really interesting project to do in your spare time is to build your own family tree, and today I would like to share with you the software and technologies that helped me to achieve it!</p>
@@ -330,6 +369,10 @@ const articles = [
                 date: 'Jul 03, 2026',
                 readTime: 4,
                 tag: 'Personal',
+                images: [
+                    'assets/holiday1.jpg',
+                    'assets/holiday2.jpg'
+                ],
                 summary: 'Today I was thinking about how fast time flies! It seems like only yesterday when I started my journey as a Computer Engineering student at #PoliTo, and now I am glad to say that I have successfully passed my first year!',
                 body: `
                     <p>Today I was thinking about how fast time flies! It seems like only yesterday when I started my journey as a Computer Engineering student at #PoliTo, and now I am glad to say that I have successfully passed my first year! To celebrate this achievement, I have decided to go on a bike trip for at least a week with some of my friends from back home.</p>
@@ -343,6 +386,11 @@ const articles = [
                 date: 'Apr 04, 2026',
                 readTime: 5,
                 tag: 'Technology',
+                images: [
+                    'assets/gpsawake1.jpg',
+                    'assets/gpsawake2.jpg',
+                    'assets/gpsawake3.jpg'
+                ],
                 summary: 'Ever missed your train stop because you fell asleep? I created "GPSAwakeSystem" to fix this. It\'s a location-based alarm system designed for maximum efficiency and peace of mind.',
                 body: `
                     <p>Ever missed your train stop because you fell asleep?<br>We&apos;ve all been there: you set an alarm for the scheduled arrival time, but the train gets delayed. You end up being woken up 20 minutes early in the middle of nowhere, or worse, the alarm doesn&apos;t account for a change in pace and you wake up two stations too late.</p>
@@ -359,9 +407,28 @@ const articles = [
                 date: 'Mar 03, 2026',
                 readTime: 3,
                 tag: 'Personal',
+                images: [
+                    'assets/xp1.jpg',
+                    'assets/xp2.jpg',
+                    'assets/xp3.jpg'
+                ],
                 summary: 'Just today, I visited my uncle and tried to bring an old PC back to life. Seeing Windows XP boot up honestly it wakes up so many memories.',
                 body: `
                     <p>Just today, I visited my uncle and tried to bring an old PC back to life. Seeing Windows XP boot up honestly it wakes up so many memories. Between that iconic startup sound and the simplicity of the OS, I felt a deep wave of emotion. It reminded me of how beautiful life felt before the era of &ldquo;brainrot&rdquo; and endless AI-generated content. Don&apos;t get me wrong I&apos;m not saying technological progress is a bad thing; in fact, I&apos;m the first person to embrace it. But there&apos;s just something magical and nostalgic about seeing the vintage computers I grew up with. It takes me back to a time when the digital world felt a little more human.</p>
+                `
+            },
+            {
+                title: 'First Semester at PoliTo: Managing Time & Exam Anxiety',
+                date: 'Feb 15, 2026', // <-- Modifica con la data esatta
+                readTime: 2,
+                tag: 'Personal',
+                images: [
+                'assets/primosemestre1.jpg',
+                'assets/primosemestre2.jpg'
+                ],
+                summary: 'I recently finished my first semester at the Turin Polytechnic, and I’ve realized how much weight we often give to hearsay and rumors.',
+                body: `
+                    <p>I recently finished my first semester at the Turin Polytechnic, and I&rsquo;ve realized how much weight we often give to hearsay and rumors. To be honest, if I could go back, I wouldn&apos;t put myself through so much psychological warfare over my exams. I hope anyone reading this who is about to start university&mdash;specifically in STEM&mdash;understands that while the subjects are tough, the real challenge is time management and, above all, managing anxiety in the days leading up to exams.</p>
                 `
             },
             {
@@ -369,6 +436,11 @@ const articles = [
                 date: 'Oct 23, 2025',
                 readTime: 2,
                 tag: 'Personal',
+                images: [
+                    'assets/googledeveloper1.jpg',
+                    'assets/googledeveloper2.jpg',
+                    'assets/googledeveloper3.jpg'
+                ],
                 summary: 'What a great experience at my first ever Google Developer Group (GDG) event today (October 23, 2025)!',
                 body: `
                     <p>What a great experience at my first ever Google Developer Group (GDG) event today (October 23, 2025)! I found the session very engaging and had the chance to connect with some genuinely talented individuals in tech such as Chiara Corrado which presentation was particularly interesting as I recognized part of my own past in her story.<br>Huge thanks to the organizers, Giovanni Forlastro and Elia Bellussi, MBA, for putting together such a wonderful networking opportunity!</p>
@@ -379,6 +451,13 @@ const articles = [
                 date: 'Oct 06, 2025',
                 readTime: 4,
                 tag: 'Technology',
+                images: [
+                    'assets/jailbreak1.jpg',
+                    'assets/jailbreak2.jpg',
+                    'assets/jailbreak3.jpg',
+                    'assets/jailbreak4.jpg',
+                    'assets/jailbreak5.jpg'
+                ],
                 summary: 'Is there a way to jailbreak ChatGPT or other LLMs in 2025? The answer is absolutely yes!',
                 body: `
                     <p>Is there a way to jailbreak ChatGPT or other LLMs in 2025?</p>
@@ -395,6 +474,10 @@ const articles = [
                 date: 'Oct 01, 2025',
                 readTime: 6,
                 tag: 'Finance',
+                images: [
+                    'assets/finance1.jpg',
+                    'assets/finance2.jpg'
+                ],
                 summary: 'For the past year, I\'ve immersed myself in the world of finance, specifically trading and I understood that for a retail user, trading today is extremely difficult and, frankly, often not worth it.',
                 body: `
                     <p>For the past year, I&apos;ve immersed myself in the world of finance, specifically trading and I understood that for a retail user, trading today is extremely difficult and, frankly, often not worth it. I realized the competition is completely unbalanced. High-Frequency Traders (HFTs), with their cutting-edge technological infrastructure, can detect and exploit market inefficiencies at speeds that my trading bot-or any other retail trader&apos;s-could never match. It&apos;s a race against time that, for us, is lost from the start. On top of that, operational costs can eat away at any potential gains. I&apos;m talking about broker commissions, bid-ask spreads, and especially slippage. While HFTs minimize these costs due to their speed and volume, for us, they represent a significant barrier to profitability. Furthermore, many people get into trading without a solid financial plan, an error that can lead to impulsive decisions. You risk losing out on dividends, and even if an operation succeeds, high capital gains taxes can drastically reduce your net profit. Finally, one fact that struck me is how even professional investment funds, with rare exceptions, struggle to consistently beat their benchmark. If it&apos;s this difficult for the experts, for us retail users, it&apos;s almost an illusion. For all these reasons, my belief is that for most of us, the wisest and ultimately most profitable path is to save and invest with a long-term horizon, rather than trying our luck with speculative trading.</p>
@@ -407,6 +490,9 @@ const articles = [
                 date: 'Jul 07, 2025',
                 readTime: 4,
                 tag: 'Technology',
+                images: [
+                    'assets/googlemaps1.jpg'
+                ],
                 summary: 'As my GitHub profile indicates, my aspiration to work at Google dates back to when I was around 15 years old.',
                 body: `
                     <p>As my GitHub profile indicates, my aspiration to work at Google dates back to when I was around 15 years old. For me, working for a company extends beyond simply completing one&apos;s shift; it means genuinely believing in both the company&apos;s &ldquo;vision&rdquo; and, more importantly, its &ldquo;mission&rdquo;.</p>
@@ -419,6 +505,11 @@ const articles = [
                 date: 'Jun 12, 2025',
                 readTime: 2,
                 tag: 'Nature',
+                images: [
+                    'assets/nature1.jpg',
+                    'assets/nature2.jpg',
+                    'assets/nature3.jpg'
+                ],
                 summary: 'Although I love IT and I like finance, in my free time I prefer walking in the countryside or going to the gym.',
                 body: `
                     <p>Although I love IT and I like finance, in my free time I prefer walking in the countryside or going to the gym. Today I realized that two small fountains that I found along my walk had not been reported on the Fontanelle.org website. All this to tell you that I contributed to the development of fontanelle.org and made the life of some &ldquo;hikers&rdquo; or &ldquo;walkers&rdquo; easier!</p>
@@ -429,6 +520,9 @@ const articles = [
                 date: 'Apr 09, 2025',
                 readTime: 3,
                 tag: 'Personal',
+                images: [
+                    'assets/startpolito1.jpg'
+                ],
                 summary: 'I haven\'t written on LinkedIn for a long time but these months have been quite tough for me as there have been several changes...',
                 body: `
                     <p>I haven&apos;t written on LinkedIn for a long time but these months have been quite tough for me as there have been several changes:<br>1. I passed the entrance test for the Polytechnic from Turin and I am currently looking for a house there<br>2. It was a tough period at school as it was full of tests and oral questions and now I am preparing for the state exams and especially for the mathematics test<br>3. I created a YouTube channel and a blog where I occasionally publish videos and shorts on reviews of some applications, codes I write and similar stuff. The channel has nothing formal from a linguistic point of view, in fact my goal is simply to have useful tutorials for myself in case of need. I hope to write more code as soon as possible but I know it will only be possible after the exams when I will have a &ldquo;breath moment&rdquo; before going to study in Turin</p>
@@ -439,6 +533,19 @@ const articles = [
                 date: 'Feb 12, 2025',
                 readTime: 3,
                 tag: 'Technology',
+                images: [
+                    'assets/env1.jpg',
+                    'assets/env2.jpg',
+                    'assets/env3.jpg',
+                    'assets/env4.jpg',
+                    'assets/env5.jpg',
+                    'assets/env6.jpg',
+                    'assets/env7.jpg',
+                    'assets/env8.jpg',
+                    'assets/env9.jpg',
+                    'assets/env10.jpg',
+                    'assets/env11.jpg'
+                ],
                 summary: 'A few months ago, I was exploring ways to enhance Petroleum security in terms of credential management. During my research, I came across .env files, which are commonly used to store sensitive credentials.',
                 body: `
                     <p>A few months ago, I was exploring ways to enhance Petroleum security in terms of credential management. During my research, I came across .env files, which are commonly used to store sensitive credentials. This led me to wonder: What would happen if these files were publicly accessible on HTTP/FTP servers and not properly secured or obscured?<br>To investigate, I ran a series of Google Hacking Database (GHDB) scripts to analyze 10 different HTTP servers. I specifically looked for instances where the directory structure was publicly indexed, making it easy to access .env files. Shockingly, 7 out of the 10 servers I examined had not properly secured their .env files, allowing me to view sensitive information with ease. (For privacy reasons, I have censored the credentials in the screenshots, and I urge you not to access the servers listed, as using these credentials for unauthorized purposes would be illegal.)<br>It&apos;s astounding that only 3 out of the 10 servers had properly secured their .env files, protecting them from external access.</p>
@@ -449,6 +556,10 @@ const articles = [
                 date: 'Feb 01, 2025',
                 readTime: 3,
                 tag: 'Technology',
+                images: [
+                    'assets/tcpip1.jpg',
+                    'assets/tcpip2.jpg'
+                ],
                 summary: 'Recently at school I studied networks and the functioning of IP and TCP protocols and their respective headers on a theoretical level.',
                 body: `
                     <p>Recently at school I studied networks and the functioning of IP and TCP protocols and their respective headers on a theoretical level. About three years ago I was messing around with Wireshark on Kali Linux without a deep-understanding of the concepts and so I decided to write an oversimplified version of a network scanner myself using Python in order to improve both in Python and keep in mind the concepts for the test at school. I called it Partisan because It was the first name that comes into my mind.</p>
@@ -460,6 +571,13 @@ const articles = [
                 date: 'Jan 14, 2025',
                 readTime: 4,
                 tag: 'Finance',
+                images: [
+                    'assets/petrolium1.jpg',
+                    'assets/petrolium2.jpg',
+                    'assets/petrolium3.jpg',
+                    'assets/petrolium4.jpg',
+                    'assets/petrolium5.jpg'
+                ],
                 summary: 'I just updated the "Petrolium" trading bot and introduced these new features...',
                 body: `
                     <p>I just updated the &ldquo;Petrolium&rdquo; trading bot and introduced these new features:</p>
@@ -474,6 +592,11 @@ const articles = [
                 date: 'Jan 06, 2025',
                 readTime: 3,
                 tag: 'Finance',
+                images: [
+                    'assets/pypi1.jpg',
+                    'assets/pypi2.jpg',
+                    'assets/pypi3.jpg'
+                ],
                 summary: 'I have recently released my own finance library in Python! I\'m actually updating my "Petrolium Bot" and I\'ve realized that I needed a finance library that also takes into account any errors related to the network.',
                 body: `
                     <p>I&apos;ve recently released my own finance library in Python! I&apos;m actually updating my &ldquo;Petrolium Bot&rdquo; and I&apos;ve realized that I needed a finance library that also takes into account any errors related to the network. I therefore decided to program my finance library as it is necessary for the trading bot to continue working even when the network goes down. I am satisfied with my library and I hope you can use it too. Since it is a newly programmed library, please contact me if there are any errors or problems...</p>
@@ -485,6 +608,13 @@ const articles = [
                 date: 'Dec 23, 2024',
                 readTime: 3,
                 tag: 'Technology',
+                images: [
+                    'assets/googledork1.jpg',
+                    'assets/googledork2.jpg',
+                    'assets/googledork3.jpg',
+                    'assets/googledork4.jpg',
+                    'assets/googledork5.jpg'
+                ],
                 summary: 'This is the real power of Google Dork and OSINT. You can access information that are really hard to find.',
                 body: `
                     <p>This is the real power of Google Dork and OSINT. You can access information that are really hard to find. For istance there is a list of credit card below and some screenshot I took from different webcam all over the web (I don&apos;t bruteforced the password, don&apos;t worry =)). If an hacker, thanks to GHDB or Shodan.io or some other kind of search engine can access to a login page which is vulnerable by SQL-Injection It will be attacked with tools like SQLMap and in addiction if the login page doesn&apos;t have any kind of protection of Bruteforce attack It can be easily bruteforced (if the credentials are easy to find) with Burpsuite (which analize if the form of login page is GET o POST and it give some other additional data) and Hydra (which is the tool used to bruteforce the login page itself).</p>
@@ -495,12 +625,33 @@ const articles = [
                 date: 'Aug 20, 2024',
                 readTime: 2,
                 tag: 'Finance',
+                images: [
+                    'assets/petroliumINIT.jpg'
+                ],
                 summary: 'I\'m glad to announce that, after two months of work, I\'ve finished my own project called "Petrolium", which is an alarm system based on stock and crypto real-time market information.',
                 body: `
                     <p>I&apos;m glad to announce that, after two months of work, I&apos;ve finished my own project called &ldquo;Petrolium&rdquo;, which is an alarm system based on stock and crypto real-time market information, that unlikely TradingView It is free and open-source. Below there are some picture of program.</p>
                     <p>More info here: <a href="https://lnkd.in/eAi5G9yD" target="_blank" rel="noopener">https://lnkd.in/eAi5G9yD</a></p>
                 `
-            }
+            },
+            {
+                title: 'Rediscovering an Old App for My Grandmother & Building an Unofficial Meta AI',
+                date: 'Apr 12, 2024',
+                readTime: 2,
+                tag: 'Technology',
+                images: [
+                    'assets/myapp1.jpg',
+                    'assets/myapp2.jpg'
+                ],
+                summary: 'I rediscovered an old app I built two years ago for my grandmother using MIT App Inventor, and also put together an unofficial version of Meta AI.',
+                body: `
+                    <p>Hey everyone!<br>I know I&apos;ve been a bit quiet lately as I&apos;ve been swamped studying for my state exams, but I just had to share something cool I stumbled upon yesterday. I rediscovered an old app I built two years ago for my grandmother. She wasn&apos;t very tech-savvy, so I designed it with large, easy-to-use buttons that allowed her to call important family members like her children and grandchildren with a single tap.</p>
+                    <p>I&apos;ve published the app on GitHub, with all the phone numbers, of course, blurred out for privacy.</p>
+                    <p>On a different note, I&apos;ve also recently put together an unofficial version of Meta AI. The official one only works with Ray-Ban glasses, so I wanted to create something more broadly accessible.</p>
+                    <p>Both of these applications were built using MIT App Inventor, which I find is a super quick and effective tool for developing relatively simple apps.</p>
+                    <p>You can check out both projects at this link: <a href="https://lnkd.in/e2-wi3hZ" target="_blank" rel="noopener">https://lnkd.in/e2-wi3hZ</a></p>
+                `
+            },
         ];
 
         /* ===================== Everything below is the engine ===================== */
@@ -590,6 +741,48 @@ const articles = [
         }
         searchInput.addEventListener('input', filterPosts);
 
+        /* ---------- Gallery / Carousel ---------- */
+        let currentImages = [];
+        let currentSlide = 0;
+        let currentTitle = '';
+
+        function updateGallery() {
+            const modalImg = document.getElementById('modal-image');
+            const prevBtn = document.getElementById('gallery-prev');
+            const nextBtn = document.getElementById('gallery-next');
+            const counter = document.getElementById('gallery-counter');
+            const dots = document.getElementById('gallery-dots');
+
+            modalImg.src = currentImages[currentSlide];
+            modalImg.alt = `${currentTitle} (${currentSlide + 1}/${currentImages.length})`;
+
+            const hasMultiple = currentImages.length > 1;
+            prevBtn.classList.toggle('hidden', !hasMultiple);
+            nextBtn.classList.toggle('hidden', !hasMultiple);
+            counter.classList.toggle('hidden', !hasMultiple);
+            dots.classList.toggle('hidden', !hasMultiple);
+
+            if (hasMultiple) {
+                counter.textContent = `${currentSlide + 1} / ${currentImages.length}`;
+                dots.innerHTML = currentImages.map((_, idx) => `
+                    <button type="button" onclick="goToSlide(${idx})" aria-label="Go to image ${idx + 1}"
+                        class="h-2.5 rounded-full transition-all cursor-pointer ${idx === currentSlide ? 'bg-[#1a1590] w-6' : 'bg-[#dfe3fb] hover:bg-[#4a5cff] w-2.5'}">
+                    </button>
+                `).join('');
+            }
+        }
+
+        function changeSlide(step) {
+            if (currentImages.length <= 1) return;
+            currentSlide = (currentSlide + step + currentImages.length) % currentImages.length;
+            updateGallery();
+        }
+
+        function goToSlide(idx) {
+            currentSlide = idx;
+            updateGallery();
+        }
+
         /* ---------- Reader modal ---------- */
         const modal = document.getElementById('article-modal');
         function openArticle(index) {
@@ -599,6 +792,23 @@ const articles = [
                 `<span class="text-xs font-medium text-[#5b5f86]">${esc(metaText(art))}</span>`;
             document.getElementById('modal-title').textContent = art.title;
             document.getElementById('modal-body').innerHTML = art.body;
+
+            // Gestione galleria in fondo (supporta sia `images: [...]` che il vecchio `image: '...'`)
+            const gallery = document.getElementById('modal-gallery');
+            currentImages = Array.isArray(art.images)
+                ? art.images.filter(Boolean)
+                : (art.image ? [art.image] : []);
+            currentSlide = 0;
+            currentTitle = art.title;
+
+            if (currentImages.length > 0) {
+                gallery.classList.remove('hidden');
+                updateGallery();
+            } else {
+                gallery.classList.add('hidden');
+                document.getElementById('modal-image').src = '';
+            }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
@@ -614,7 +824,10 @@ const articles = [
             if (e.target === modal) closeArticle();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeArticle();
+            if (modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeArticle();
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
         });
 
         /* ---------- Go ---------- */
