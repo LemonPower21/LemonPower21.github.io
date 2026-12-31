@@ -317,10 +317,12 @@
     </main> <!-- Chiusura del tag main -->
     <!-- FOOTER (Ora all'esterno di main per coprire il 100% della larghezza) -->
     <footer class="site-footer text-center py-8 text-sm font-semibold">
-        <p>&copy; 2026 LemonPower21. All rights reserved.</p>
+        <p>&copy; 2023-<span id="year">2026</span> LemonPower21. All rights reserved.</p>
     </footer>
 
     <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
         const btn = document.getElementById('hamburger');
         const menu = document.getElementById('nav-links');
         btn.addEventListener('click', () => {
