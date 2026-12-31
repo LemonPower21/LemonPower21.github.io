@@ -317,10 +317,12 @@
     </main>
 
     <footer class="site-footer text-center py-8 text-sm font-semibold">
-        <p>&copy; 2027 LemonPower21. All rights reserved.</p>
+        <p>&copy; 2023-<span id="year">2027</span> LemonPower21. All rights reserved.</p>
     </footer>
 
     <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
         const btn = document.getElementById('hamburger');
         const menu = document.getElementById('nav-links');
         btn.addEventListener('click', () => {
